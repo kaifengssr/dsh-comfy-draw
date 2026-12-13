@@ -1,18 +1,22 @@
 # dsh-comfy-draw
 
-在 DeepSeek Harness 对话里用本机 ComfyUI 出图。两个工具：`comfy_draw`、`comfy_status`。
+在 DeepSeek Harness 对话里用本机 ComfyUI 可视化页面出图。插件包含两个工具：`comfy_draw`、`comfy_status`。
 
-插件不带模型、不带工作流，只读你 ComfyUI 里已经保存的工作流。
+该插件不自带模型、不自带工作流，只读 ComfyUI 里已经保存的工作流。
+
+使用时会创立新工作流，对原有工作流不做任何修改，且无需手动清除残留标签
 
 ## 安装
 
 **1. DSH 插件**
 
-```
-dsh plugin add file:<绝对路径>\dsh-comfy-draw-1.0.0.tgz
-```
+打开 DSH 侧栏的「插件」页，选择安装本地插件，指向解压后的包目录
+（或粘贴仓库的 git 地址）。装完完全退出 DSH 再打开。
 
-装完完全退出 DSH 再打开。
+如果装了 dsh 命令行，也可以：
+dsh plugin add file:<绝对路径>\dsh-comfy-draw-1.0.0.tgz
+
+需重启DSH才可以生效。
 
 **2. ComfyUI 配套节点**
 
@@ -23,9 +27,9 @@ dsh plugin add file:<绝对路径>\dsh-comfy-draw-1.0.0.tgz
 <ComfyUI>/custom_nodes/comfy_bridge/web/comfy_bridge.js
 ```
 
-然后重启 ComfyUI。
+需重启 ComfyUI。
 
-**3. 在 ComfyUI 里保存一份 txt2img 工作流**
+**3. 在 ComfyUI 里保存一份工作流，已有则无需操作**
 
 插件只读已保存的工作流，没有就无可选。
 
@@ -51,7 +55,7 @@ http://127.0.0.1:8188/comfy_bridge/state
 
 对 agent 说「用 xxx 工作流画一张：<提示词>」。
 
-第一次会返回工作流清单让你选（不会自动挑一份），选定后记住，保存在 `~/.dsh/comfy-draw-selection.json`。
+第一次会返回选项让你选择工作流，选定后默认使用，保存在 `~/.dsh/comfy-draw-selection.json`。
 
 出图后：
 - ComfyUI 画布会自动载入该工作流并运行；
@@ -59,7 +63,7 @@ http://127.0.0.1:8188/comfy_bridge/state
 
 ## 取消
 
-在 ComfyUI 页面点 Cancel / Interrupt，工具会立刻结束并告知已取消；之后 90 秒内不接受新的出图请求。
+在 ComfyUI 页面点 取消/Cancel ，工具会立刻结束并告知已取消；之后 90 秒内不接受新的出图请求。
 
 ## 限制
 
@@ -80,20 +84,85 @@ http://127.0.0.1:8188/comfy_bridge/state
 
 ## English
 
-Generate images from a DeepSeek Harness conversation with your local ComfyUI. Tools: `comfy_draw`, `comfy_status`. The plugin ships no models and no workflows — it reads the workflows you already saved in ComfyUI.
+Generate images from a DeepSeek Harness conversation through your local ComfyUI's visual interface. The plugin provides two tools: `comfy_draw` and `comfy_status`.
 
-**Install**
+It ships no model and no workflow — it only reads the workflows already saved in ComfyUI.
 
-1. `dsh plugin add file:<absolute path>\dsh-comfy-draw-1.0.0.tgz`, then fully quit and reopen DSH.
-2. Copy `custom_nodes/comfy_bridge` from this package into `<ComfyUI>/custom_nodes/`, then restart ComfyUI.
-3. Save at least one txt2img workflow in ComfyUI.
+Each run creates a new workflow and leaves your existing ones untouched; leftover tabs need no manual cleanup.
 
-**Verify** — run `comfy_status`: `comfy` false means ComfyUI is unreachable, `bridge` false means the companion node is not loaded, `workflows` 0 means nothing is saved yet. You can also request `http://127.0.0.1:8188/comfy_bridge/state` and look for `"status":"idle"`.
+### Install
 
-**Use** — ask the agent to draw with a named workflow. The first call returns the workflow list so you can choose; the choice is remembered in `~/.dsh/comfy-draw-selection.json`. The ComfyUI canvas loads and runs the workflow, and the image comes back into the conversation.
+**1. DSH plugin**
 
-**Cancel** — pressing Cancel or Interrupt in the ComfyUI page ends the tool call immediately; further runs are refused for 90 seconds.
+Open the **Plugins** page in the DSH sidebar, choose to install a local plugin, and point it at the unzipped package directory (or paste the repository's git address). Once installed, fully quit and reopen DSH.
 
-**Limits** — only prompts, the first sampler, the latent size and LoRA loader values are patched; workflows with several samplers keep the rest untouched; Flux and `SamplerCustomAdvanced` graphs are not recognised.
+If you have the `dsh` CLI, you can also run:
 
-Full parameter, configuration and route reference: `docs/DETAIL.md`.
+```
+dsh plugin add file:<absolute path>\dsh-comfy-draw-1.0.0.tgz
+```
+
+DSH must be restarted for the plugin to take effect.
+
+**2. ComfyUI companion node**
+
+Copy the whole `custom_nodes/comfy_bridge` directory from this package into ComfyUI:
+
+```
+<ComfyUI>/custom_nodes/comfy_bridge/__init__.py
+<ComfyUI>/custom_nodes/comfy_bridge/web/comfy_bridge.js
+```
+
+ComfyUI must be restarted afterwards.
+
+**3. Save a workflow in ComfyUI — skip this if you already have one**
+
+The plugin only reads saved workflows; with none saved there is nothing to choose from.
+
+### Verify
+
+Call `comfy_status` in a conversation. It returns:
+
+```json
+{ "comfy": true, "bridge": true, "workflows": 9, "template": "", "hint": "" }
+```
+
+`comfy: false` means ComfyUI is not running or the port is wrong; `bridge: false` means the companion node is not installed correctly; `workflows: 0` means no workflow has been saved yet.
+
+You can also request this URL directly:
+
+```
+http://127.0.0.1:8188/comfy_bridge/state
+```
+
+A JSON body containing `"status":"idle"` means the companion node is loaded.
+
+### Use
+
+Tell the agent something like "draw with the xxx workflow: <prompt>".
+
+The first call returns a list of workflows to choose from. Your choice becomes the default and is stored in `~/.dsh/comfy-draw-selection.json`.
+
+After a run:
+
+- the ComfyUI canvas loads that workflow and starts running it;
+- the result comes back into the conversation as an image.
+
+### Cancel
+
+Click 取消/Cancel in the ComfyUI page and the tool ends immediately, reporting that it was cancelled. For the next 90 seconds no new generation request is accepted.
+
+### Limits
+
+- Only the prompt, the first sampler, the latent size and the LoRA loader values are changed; every other node stays as saved.
+- When a workflow has several samplers, only the first one is changed.
+- Special nodes such as Flux and `SamplerCustomAdvanced` are not recognised.
+
+### File locations
+
+| Content | Location |
+|---|---|
+| Workflows read | `<ComfyUI>/user/default/workflows/*.json` |
+| Written on every run | `comfy_ai.json` in the same directory |
+| Remembered choice | `~/.dsh/comfy-draw-selection.json` |
+| Technical details (parameters, configuration, routes) | `docs/DETAIL.md` |
