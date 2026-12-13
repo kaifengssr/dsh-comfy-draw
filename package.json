@@ -1,0 +1,29 @@
+{
+    "name":  "@local/dsh-comfy-draw",
+    "version":  "1.0.0",
+    "private":  true,
+    "type":  "module",
+    "description":  "Draw images through a local ComfyUI workflow from the agent, with an optional canvas bridge",
+    "exports":  {
+                    ".":  "./index.js",
+                    "./locale/*.json":  "./locale/*.json",
+                    "./icon":  "./icon.svg"
+                },
+    "files":  [
+                  "index.js",
+                  "cordis.patch.yml",
+                  "locale/*.json",
+                  "docs",
+                  "icon.svg",
+                  "README.md",
+                  "custom_nodes"
+              ],
+    "dependencies":  {
+                         "@deepseek-ai/dsh-tools":  "0.2.2-rc.5"
+                     },
+    "dsh":  {
+                "bundle":  {
+                               "patch":  "./cordis.patch.yml"
+                           }
+            }
+}

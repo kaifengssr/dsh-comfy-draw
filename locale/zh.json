@@ -1,0 +1,1 @@
+{ "meta": { "title": "ComfyUI 出图", "description": "在对话里调用本地 ComfyUI 已有的工作流出图，返回图片地址。", "detail": "docs/DETAIL.md" } }
