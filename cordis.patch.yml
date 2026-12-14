@@ -1,6 +1,6 @@
 - insert:
     - id: comfy-draw
-      name: '@local/dsh-comfy-draw'
+      name: 'dsh-comfy-draw'
       config:
         comfyUrl: 'http://127.0.0.1:8188'
         timeoutMs: 900000
