@@ -1,8 +1,16 @@
 {
     "name":  "dsh-comfy-draw",
-    "version":  "1.0.0",
+    "version":  "1.0.1",
     "private":  false,
     "license":  "MIT",
+    "repository":  {
+                       "type": "git",
+                       "url": "git+https://github.com/kaifengssr/dsh-comfy-draw.git"
+                   },
+    "homepage":  "https://github.com/kaifengssr/dsh-comfy-draw",
+    "bugs":  {
+                 "url": "https://github.com/kaifengssr/dsh-comfy-draw/issues"
+             },
     "type":  "module",
     "description":  "Draw images through a local ComfyUI workflow from the agent, with an optional canvas bridge",
     "exports":  {
